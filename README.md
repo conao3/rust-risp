@@ -1,9 +1,14 @@
-# risp
+<p align="center"><img src="docs/assets/banner.png" alt="risp: A small Lisp interpreter written in Rust, with an interactive REPL" width="880"></p>
+
+<p align="center"><strong>A small Lisp interpreter written in Rust, with an interactive REPL</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/rust-risp" alt="License"></a> <a href="https://github.com/conao3/rust-risp/stargazers"><img src="https://img.shields.io/github/stars/conao3/rust-risp?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+
+<h1>risp</h1>
 
 A minimal Lisp interpreter written in Rust.
-
-[![License: MIT](https://img.shields.io/github/license/conao3/rust-risp.svg?style=flat-square)](https://github.com/conao3/rust-risp/blob/master/LICENSE)
-[![Release](https://img.shields.io/github/tag/conao3/rust-risp.svg?style=flat-square)](https://github.com/conao3/rust-risp/releases)
 
 ## Overview
 
