@@ -22,8 +22,10 @@
 Toy Lisp implementation written in Rust.
 
 * Install
+See the [[file:README.md#installation][installation instructions]].
 
 * Usage
+See the [[file:README.md#usage][examples and language notes]].
 
 * Information
 ** Community
@@ -36,11 +38,7 @@ if you want a more casual conversation.
 We welcome PR!
 
 ** License
-#+begin_example
-  MIT License
-  Copyright (c) Naoya Yamashita - https://conao3.com
-  https://github.com/conao3/rust-risp/blob/master/LICENSE
-#+end_example
+Licensed under [[file:LICENSE][Apache-2.0]].
 
 ** Author
 - Naoya Yamashita ([[https://github.com/conao3][conao3]])

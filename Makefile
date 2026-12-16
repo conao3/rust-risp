@@ -1,17 +1,14 @@
-## Makefile
-
-all:
-
-##################################################
+CARGO ?= cargo
 
 .PHONY: all build test clean
 
 all: build
 
-##############################
-
 build:
+	$(CARGO) build --locked
 
-test: build
+test:
+	$(CARGO) test --locked
 
 clean:
+	$(CARGO) clean

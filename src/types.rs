@@ -1,8 +1,9 @@
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::fmt;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum RispExp {
     Bool(bool),
     Symbol(String),
@@ -26,7 +27,7 @@ impl RispExp {
     }
 }
 
-impl From<&'_ RispExp> for bool {
+impl From<&RispExp> for bool {
     fn from(exp: &RispExp) -> Self {
         match exp {
             RispExp::Bool(p) => *p,
@@ -42,37 +43,112 @@ impl From<RispExp> for bool {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct RispLambda {
     pub params_exp: Rc<RispExp>,
     pub body_exp: Rc<RispExp>,
+    pub(crate) scope: Weak<Scope>,
 }
 
 impl fmt::Display for RispExp {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let str = match self {
-            RispExp::Bool(a) => a.to_string(),
-            RispExp::Symbol(s) => s.clone(),
-            RispExp::Number(n) => n.to_string(),
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            RispExp::Bool(value) => write!(f, "{}", value),
+            RispExp::Symbol(value) => f.write_str(value),
+            RispExp::Number(value) => write!(f, "{}", value),
             RispExp::List(list) => {
-                let xs: Vec<String> = list.iter().map(|x| x.to_string()).collect();
-                format!("({})", xs.join(", "))
+                f.write_str("(")?;
+                for (i, exp) in list.iter().enumerate() {
+                    if i != 0 {
+                        f.write_str(" ")?;
+                    }
+                    write!(f, "{}", exp)?;
+                }
+                f.write_str(")")
             }
-            RispExp::Func(_) => "Function {}".to_string(),
-            RispExp::Lambda(_) => "Lambda {}".to_string(),
-        };
-
-        write!(f, "{}", str)
+            RispExp::Func(_) => f.write_str("Function {}"),
+            RispExp::Lambda(_) => f.write_str("Lambda {}"),
+        }
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum RispErr {
     Reason(String),
+    /// The source may be completed by appending more input.
+    Incomplete(String),
+}
+
+impl fmt::Display for RispErr {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Reason(message) | Self::Incomplete(message) => f.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for RispErr {}
+
+pub(crate) struct Scope {
+    data: RefCell<HashMap<String, RispExp>>,
+    outer: Option<Rc<Self>>,
+    retained: Cell<bool>,
 }
 
 #[derive(Clone)]
-pub struct RispEnv<'a> {
-    pub data: HashMap<String, RispExp>,
-    pub outer: Option<&'a RispEnv<'a>>,
+pub struct RispEnv {
+    scope: Rc<Scope>,
+    // Closures hold weak references, so storing recursive functions in a scope
+    // cannot create Rc cycles. Captured local scopes survive until session end.
+    captures: Rc<RefCell<Vec<Rc<Scope>>>>,
+}
+
+impl RispEnv {
+    pub fn new(data: HashMap<String, RispExp>) -> Self {
+        Self {
+            scope: Rc::new(Scope {
+                data: RefCell::new(data),
+                outer: None,
+                retained: Cell::new(true),
+            }),
+            captures: Rc::default(),
+        }
+    }
+
+    pub(crate) fn lookup(&self, key: &str) -> Option<RispExp> {
+        let mut scopes = Some(self.scope.as_ref());
+        while let Some(scope) = scopes {
+            if let Some(value) = scope.data.borrow().get(key) {
+                return Some(value.clone());
+            }
+            scopes = scope.outer.as_deref();
+        }
+        None
+    }
+
+    pub(crate) fn define(&self, key: String, value: RispExp) {
+        self.scope.data.borrow_mut().insert(key, value);
+    }
+
+    pub(crate) fn capture(&self) -> Weak<Scope> {
+        if !self.scope.retained.replace(true) {
+            self.captures.borrow_mut().push(Rc::clone(&self.scope));
+        }
+        Rc::downgrade(&self.scope)
+    }
+
+    pub(crate) fn child(&self, data: HashMap<String, RispExp>, parent: Rc<Scope>) -> Self {
+        Self {
+            scope: Rc::new(Scope {
+                data: RefCell::new(data),
+                outer: Some(parent),
+                retained: Cell::new(false),
+            }),
+            captures: Rc::clone(&self.captures),
+        }
+    }
+
+    pub(crate) fn scope(&self) -> Rc<Scope> {
+        Rc::clone(&self.scope)
+    }
 }

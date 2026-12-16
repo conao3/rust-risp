@@ -3,6 +3,7 @@ name = "risp"
 version = "0.1.0"
 authors = ["Naoya Yamashita <conao3@gmail.com>"]
 edition = "2018"
+license = "Apache-2.0"
 
 [dependencies]
 rustyline = "19.0.0"
