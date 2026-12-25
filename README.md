@@ -76,6 +76,7 @@ printf '%s\n' '(+ 1 2 3)' '(if false 0 42)' | cargo run --quiet
 - `(quote expression)` and `'expression` return unevaluated data.
   `(list expression ...)` evaluates each argument and collects the values.
   Use `'()` or `(list)` for the empty list; bare `()` is not a call.
+  `list` reports an error when its result would nest more than 1024 levels deep.
 - Arithmetic folds left from its first argument, and comparisons apply to
   consecutive pairs. Division by zero is an evaluation error.
 - The reader and evaluator report errors for excessive nesting. This small

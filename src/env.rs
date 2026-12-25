@@ -1,6 +1,9 @@
 use crate::types::*;
 use std::collections::HashMap;
 
+// Cloning, printing, and dropping a value recurse through its nested lists.
+const MAX_LIST_DEPTH: usize = 1024;
+
 pub fn default_env() -> RispEnv {
     macro_rules! basic_op {
         ($op:expr) => {
@@ -36,10 +39,7 @@ pub fn default_env() -> RispEnv {
             |a: f64, b: f64| a == b || (a - b).abs() < f64::EPSILON
         )),
     );
-    data.insert(
-        "list".to_string(),
-        RispExp::Func(|args| Ok(RispExp::list(args))),
-    );
+    data.insert("list".to_string(), RispExp::Func(list));
 
     RispEnv::new(data)
 }
@@ -57,6 +57,20 @@ fn divide(args: &[RispExp]) -> Result<RispExp, RispErr> {
         return Err(RispErr::Reason("division by zero".to_string()));
     }
     Ok(RispExp::Number(rest.iter().fold(*first, |acc, n| acc / n)))
+}
+
+fn list(args: &[RispExp]) -> Result<RispExp, RispErr> {
+    if nests_deeper_than(args, MAX_LIST_DEPTH - 1) {
+        return Err(RispErr::Reason("list nesting limit exceeded".to_string()));
+    }
+    Ok(RispExp::list(args))
+}
+
+fn nests_deeper_than(forms: &[RispExp], limit: usize) -> bool {
+    forms.iter().any(|form| match form {
+        RispExp::List(inner) => limit == 0 || nests_deeper_than(inner, limit - 1),
+        _ => false,
+    })
 }
 
 pub fn parse_list_of_floats(args: &[RispExp]) -> Result<Vec<f64>, RispErr> {
@@ -112,5 +126,21 @@ mod tests {
     fn list_constructor_accepts_values_and_an_empty_list() {
         assert_eq!(run("(list)").unwrap(), "()");
         assert_eq!(run("(list (+ 1 2) 'x false)").unwrap(), "(3 x false)");
+    }
+
+    #[test]
+    fn list_constructor_enforces_the_exact_nesting_limit() {
+        let mut env = default_env();
+        let wrap = read("(set x (list x))".to_string()).unwrap();
+        eval(&read("(set x 1)".to_string()).unwrap(), &mut env).unwrap();
+        for _ in 0..MAX_LIST_DEPTH {
+            eval(&wrap, &mut env).unwrap();
+        }
+        assert_eq!(
+            eval(&wrap, &mut env).unwrap_err().to_string(),
+            "list nesting limit exceeded"
+        );
+        let value = eval(&RispExp::symbol("x"), &mut env).unwrap();
+        assert_eq!(value.to_string().matches('(').count(), MAX_LIST_DEPTH);
     }
 }

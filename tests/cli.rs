@@ -92,3 +92,18 @@ fn reports_a_pending_expression_once_at_eof() {
     assert_eq!(run("'"), ";;[ERROR]=> expected an expression\n");
     assert_eq!(run("; nothing to do"), "");
 }
+
+#[test]
+fn bounds_the_depth_of_accumulated_lists_without_ending_the_session() {
+    let wrap = format!(
+        "(if (set x {}x{}) 'ok 'empty)\n",
+        "(list ".repeat(100),
+        ")".repeat(100)
+    );
+    let stdout = run(&format!("(set x 1)\n{}(+ 1 2)\n", wrap.repeat(200)));
+    let lines: Vec<_> = stdout.lines().collect();
+    assert_eq!(lines.len(), 202);
+    assert_eq!(lines[1], ";;=> ok");
+    assert_eq!(lines[200], ";;[ERROR]=> list nesting limit exceeded");
+    assert_eq!(lines[201], ";;=> 3");
+}
