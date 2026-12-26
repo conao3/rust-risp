@@ -1,0 +1,31 @@
+{
+  "stage": 2,
+  "auditor_commit": "106f21b3630f9519b014f3b199588ec8027c50bc",
+  "counts": {"survived": 1, "disproved": 0, "vetoed": 0},
+  "findings": [
+    {
+      "id": "S1",
+      "status": "survived",
+      "scope": "CLI parsing of long unfinished lists only",
+      "evidence": "src/main.rs:37 passes each growing prefix to src/parser.rs:94. Tokenization and parsing restart from zero.",
+      "restriction": "Reject 10wh.md prototype as written. Scan comments per physical line even within a single readline result. Preserve all parser fallbacks, history, interruption and EOF behavior.",
+      "benchmark": {
+        "workload": "2000 one-line arguments to +, fresh release CLI per run",
+        "variant": "10wh.md with per-line comment handling",
+        "order": "one excluded variant-first warmup, then alternating baseline-first and variant-first",
+        "baseline_variant_ns": [
+          [110573629,1488458], [96082256,1328835], [87925674,1510130],
+          [92137492,1129223], [119133276,1543131], [87540335,1609722],
+          [89819036,1539535], [91976698,1222293], [87740173,1537892],
+          [114500830,1360824], [88365320,1510150], [90344443,1270076]
+        ],
+        "geometric_mean_speedup": 67.78,
+        "lower_95_percent_endpoint": 61.36
+      }
+    }
+  ],
+  "ci_lead": {"decision": "retain cargo build --locked", "reason": "Distinct dev artifacts and no verified 1.5x CI improvement"},
+  "victim_sleeps": 0,
+  "public_api_changes": 0,
+  "workflow_actions_lock_needed": false
+}
