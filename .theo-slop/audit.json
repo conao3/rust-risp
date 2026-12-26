@@ -1,0 +1,23 @@
+{
+  "stage": 1,
+  "base": "33e2153d01556497e4f9db6358c0588295101abe",
+  "reviewed_in_full": [
+    "src/env.rs", "src/eval.rs", "src/lib.rs", "src/main.rs",
+    "src/parser.rs", "src/repl.rs", "src/types.rs", "tests/cli.rs"
+  ],
+  "tests_reviewed": 21,
+  "findings": [
+    {
+      "id": "S1",
+      "category": "duplicated work",
+      "locations": ["src/main.rs:37", "src/main.rs:60", "src/parser.rs:94"],
+      "evidence": "Each continuation tokenizes and parses the entire growing submission. EOF also reparses an unchanged incomplete submission.",
+      "verification": "10wh.md",
+      "status": "pending independent review"
+    }
+  ],
+  "no_confirmed_findings": [
+    "infallible tests", "redundant wrappers", "comments restating code",
+    "dead legacy paths", "duplicated implementations", "fixed sleeps", "correctness bugs"
+  ]
+}

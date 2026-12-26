@@ -1,0 +1,29 @@
+{
+  "base": "33e2153d01556497e4f9db6358c0588295101abe",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "Codex Cloud Debian 13 x86_64",
+  "CARGO_BUILD_JOBS": 2,
+  "RUST_TEST_THREADS": 2,
+  "ci_wall_ns": {
+    "cargo fmt --all -- --check": 158283630,
+    "cargo clippy --locked --all-targets -- -D warnings": 5723732491,
+    "cargo test --locked": 9557657130,
+    "cargo build --locked": 293888622
+  },
+  "warm_test_command": "cargo test --locked",
+  "warm_wall_ns": [
+    2353084588,
+    2128278458,
+    1989086803,
+    2009274681,
+    2044731632,
+    2300357043,
+    1945166842,
+    1667429250,
+    1817913709,
+    1697102095
+  ],
+  "passed_per_run": 21,
+  "failed_runs": 0,
+  "observed_flakes": 0
+}

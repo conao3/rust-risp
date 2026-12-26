@@ -1,0 +1,64 @@
+pub mod env {
+    pub fn default_env() -> RispEnv;
+    pub fn parse_list_of_floats(args: &[RispExp]) -> Result<Vec<f64>, RispErr>;
+}
+pub mod eval {
+    pub fn eval_if_args(arg_forms: &[RispExp], env: &mut RispEnv) -> Result<RispExp, RispErr>;
+    pub fn eval_set_args(arg_forms: &[RispExp], env: &mut RispEnv) -> Result<RispExp, RispErr>;
+    pub fn eval_lambda_args(arg_forms: &[RispExp], env: &mut RispEnv) -> Result<RispExp, RispErr>;
+    pub fn eval_forms(arg_forms: &[RispExp], env: &mut RispEnv) -> Result<Vec<RispExp>, RispErr>;
+    pub fn env_get(key: &str, env: &RispEnv) -> Option<RispExp>;
+    pub fn parse_list_of_symbol_strings(form: Rc<RispExp>) -> Result<Vec<String>, RispErr>;
+    pub fn env_for_lambda(params: Rc<RispExp>, arg_forms: &[RispExp], outer_env: &mut RispEnv) -> Result<RispEnv, RispErr>;
+    pub fn eval(exp: &RispExp, env: &mut RispEnv) -> Result<RispExp, RispErr>;
+}
+pub mod parser {
+    pub fn tokenize(expr: String) -> Vec<String>;
+    pub fn parse1(tokens: &[String]) -> Result<(RispExp, &[String]), RispErr>;
+    pub fn parse(tokens: Vec<String>) -> Result<RispExp, RispErr>;
+    pub fn read(expr: String) -> Result<RispExp, RispErr>;
+    pub fn read_all(expr: &str) -> Result<Vec<RispExp>, RispErr>;
+}
+pub mod repl {
+    pub fn repl_eval(read_res: Result<RispExp, RispErr>, env: &mut RispEnv) -> Result<RispExp, RispErr>;
+    pub fn repl_print(eval_res: Result<RispExp, RispErr>);
+}
+pub mod types {
+    #[derive(Clone, Debug)]
+    pub enum RispExp {
+        Bool(bool),
+        Symbol(String),
+        Number(f64),
+        List(Vec<RispExp>),
+        Func(fn(&[RispExp]) -> Result<RispExp, RispErr>),
+        Lambda(RispLambda),
+    }
+    impl RispExp {
+        pub fn symbol(symbol: impl Into<String>) -> Self;
+        pub fn integer(num: impl Into<f64>) -> Self;
+        pub fn list(list: impl Into<Vec<Self>>) -> Self;
+    }
+    impl From<&RispExp> for bool
+    impl From<RispExp> for bool
+    #[derive(Clone, Debug)]
+    pub struct RispLambda {
+        pub params_exp: Rc<RispExp>,
+        pub body_exp: Rc<RispExp>,
+        /* private fields */
+    }
+    impl fmt::Display for RispExp
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum RispErr {
+        Reason(String),
+        Incomplete(String),
+    }
+    impl fmt::Display for RispErr
+    impl std::error::Error for RispErr
+    #[derive(Clone)]
+    pub struct RispEnv {
+        /* private fields */
+    }
+    impl RispEnv {
+        pub fn new(data: HashMap<String, RispExp>) -> Self;
+    }
+}
